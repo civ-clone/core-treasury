@@ -4,6 +4,7 @@ import CityBuildRegistry from '@civ-clone/core-city-build/CityBuildRegistry';
 import CityImprovement from '@civ-clone/core-city-improvement/CityImprovement';
 import Criterion from '@civ-clone/core-rule/Criterion';
 import Effect from '@civ-clone/core-rule/Effect';
+import Income from '../Rules/Income';
 import Player from '@civ-clone/core-player/Player';
 import PlayerTreasury from '../PlayerTreasury';
 import RuleRegistry from '@civ-clone/core-rule/RuleRegistry';
@@ -253,5 +254,41 @@ describe('PlayerTreasury', () => {
       expect(playerTreasury.value()).to.equal(50);
       expect(sold).to.have.length(1);
     });
+  });
+
+  it("counts what it gains each turn as its rules do, each rule's parts together", () => {
+    const ruleRegistry = new RuleRegistry(),
+      player = new Player(),
+      playerTreasury = new PlayerTreasury(
+        player,
+        Yield,
+        new CityBuildRegistry(),
+        ruleRegistry
+      );
+
+    expect(playerTreasury.income()).to.eql([]);
+    expect(playerTreasury.perTurn()).to.equal(0);
+
+    ruleRegistry.register(
+      new Income(
+        new Effect(() => [
+          { source: 'income', value: 12 },
+          { source: 'upkeep', value: -3 },
+        ])
+      ),
+      new Income(
+        new Criterion(
+          (treasury: PlayerTreasury) => treasury.player() === player
+        ),
+        new Effect(() => [{ source: 'agreements', value: -4 }])
+      )
+    );
+
+    expect(playerTreasury.income()).to.eql([
+      { source: 'income', value: 12 },
+      { source: 'upkeep', value: -3 },
+      { source: 'agreements', value: -4 },
+    ]);
+    expect(playerTreasury.perTurn()).to.equal(5);
   });
 });

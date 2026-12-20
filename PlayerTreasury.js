@@ -8,6 +8,7 @@ const Sell_1 = require("./Rules/Sell");
 const Sold_1 = require("./Rules/Sold");
 const Spend_1 = require("./Rules/Spend");
 const Yield_1 = require("@civ-clone/core-yield/Yield");
+const Income_1 = require("./Rules/Income");
 const Rush_1 = require("./Rules/Rush");
 class PlayerTreasury extends DataObject_1.default {
     constructor(player, YieldType, cityBuildRegistry = CityBuildRegistry_1.instance, ruleRegistry = RuleRegistry_1.instance) {
@@ -46,6 +47,14 @@ class PlayerTreasury extends DataObject_1.default {
     cost(city) {
         const cityBuild = this._cityBuildRegistry.getByCity(city);
         return this._ruleRegistry.process(Spend_1.default, cityBuild);
+    }
+    /** What it gains each turn, by where that comes from (`Income`): what is paid out is less than 0. */
+    income() {
+        return this._ruleRegistry.process(Income_1.default, this).flat();
+    }
+    /** What it gains each turn in all, as its rules count it (`Income`). */
+    perTurn() {
+        return this.income().reduce((total, { value }) => total + value, 0);
     }
     player() {
         return this._player;

@@ -6,9 +6,12 @@ import DataObject from '@civ-clone/core-data-object/DataObject';
 import Player from '@civ-clone/core-player/Player';
 import SpendCost from './SpendCost';
 import Yield from '@civ-clone/core-yield/Yield';
+import { IncomePart } from './Rules/Income';
 export interface IPlayerTreasury {
   add(value: Yield | number, provider: string): void;
   buy(city: City): void;
+  income(): IncomePart[];
+  perTurn(): number;
   cost(city: City): SpendCost[];
   player(): Player;
   saleValue(cityImprovement: CityImprovement): SpendCost[];
@@ -36,6 +39,10 @@ export declare class PlayerTreasury
   add(value: Yield | number): void;
   buy(city: City): void;
   cost(city: City): SpendCost[];
+  /** What it gains each turn, by where that comes from (`Income`): what is paid out is less than 0. */
+  income(): IncomePart[];
+  /** What it gains each turn in all, as its rules count it (`Income`). */
+  perTurn(): number;
   player(): Player;
   saleValue(cityImprovement: CityImprovement): SpendCost[];
   sell(cityImprovement: CityImprovement): void;

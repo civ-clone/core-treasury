@@ -15,11 +15,14 @@ import Sold from './Rules/Sold';
 import Spend from './Rules/Spend';
 import SpendCost from './SpendCost';
 import Yield from '@civ-clone/core-yield/Yield';
+import Income, { IncomePart } from './Rules/Income';
 import Rush from './Rules/Rush';
 
 export interface IPlayerTreasury {
   add(value: Yield | number, provider: string): void;
   buy(city: City): void;
+  income(): IncomePart[];
+  perTurn(): number;
   cost(city: City): SpendCost[];
   player(): Player;
   saleValue(cityImprovement: CityImprovement): SpendCost[];
@@ -94,6 +97,16 @@ export class PlayerTreasury extends DataObject implements IPlayerTreasury {
     const cityBuild = this._cityBuildRegistry.getByCity(city);
 
     return this._ruleRegistry.process(Spend, cityBuild);
+  }
+
+  /** What it gains each turn, by where that comes from (`Income`): what is paid out is less than 0. */
+  income(): IncomePart[] {
+    return this._ruleRegistry.process(Income, this).flat();
+  }
+
+  /** What it gains each turn in all, as its rules count it (`Income`). */
+  perTurn(): number {
+    return this.income().reduce((total, { value }) => total + value, 0);
   }
 
   player(): Player {
